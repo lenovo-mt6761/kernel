@@ -712,12 +712,6 @@ static const struct mtk_mux_clr_set_upd top_muxes[] __initconst = {
 		8, 2, 15, CLK_CFG_UPDATE, 29),
 };
 
-static const struct mtk_gate_regs top0_cg_regs = {
-	.set_ofs = 0x0,
-	.clr_ofs = 0x0,
-	.sta_ofs = 0x0,
-};
-
 static const struct mtk_gate_regs top1_cg_regs = {
 	.set_ofs = 0x104,
 	.clr_ofs = 0x104,
@@ -790,18 +784,6 @@ static const struct mtk_gate top_clks[] __initconst = {
 	GATE_TOP2(CLK_TOP_APLL12_DIV3, "apll12_div3", "aud_1_ck", 5),
 	GATE_TOP2(CLK_TOP_APLL12_DIV4, "apll12_div4", "f_f26m_ck", 6),
 	GATE_TOP2(CLK_TOP_APLL12_DIVB, "apll12_divb", "f_f26m_ck", 7),
-};
-
-static const struct mtk_gate_regs ifr0_cg_regs = {
-	.set_ofs = 0x200,
-	.clr_ofs = 0x200,
-	.sta_ofs = 0x200,
-};
-
-static const struct mtk_gate_regs ifr1_cg_regs = {
-	.set_ofs = 0x74,
-	.clr_ofs = 0x74,
-	.sta_ofs = 0x74,
 };
 
 static const struct mtk_gate_regs ifr2_cg_regs = {
