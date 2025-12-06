@@ -10,6 +10,12 @@
 #
 # Copyright (C) 1995-2001 by Russell King
 
+ifeq (y, $(filter y, $(CONFIG_MACH_MT6765) $(CONFIG_MACH_MT6761)))
+# armv8-a implies +fp +simd
+# +aes and +sha2 are also supported, but cause conflict with CONFIG_CC_STACKPROTECTOR_STRONG
+ARCH_CFLAGS += -march=armv8-a+crypto+crc
+endif
+
 LDFLAGS_vmlinux	:=-p --no-undefined -X
 CPPFLAGS_vmlinux.lds = -DTEXT_OFFSET=$(TEXT_OFFSET)
 GZFLAGS		:=-9
