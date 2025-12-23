@@ -33,9 +33,7 @@
 	/* chosen */
 	chosen: chosen {
 		bootargs = "console=tty0 console=ttyS0,921600n1 vmalloc=400M \
-page_owner=on \
-swiotlb=noforce androidboot.hardware=mt6761 \
-maxcpus=8 loop.max_part=7 \
+androidboot.hardware=mt6761 loop.max_part=7 \
 firmware_class.path=/vendor/firmware";
 		kaslr-seed = <0 0>;
 	};
@@ -2920,7 +2918,7 @@ mipi_rx_ana_csi0b: mipi_rx_ana_csi0b@11c11000 {
 		/* pogo charging current */
 		pogo_charger_current = <1500000>;
 		pogo_charger_input_current = <1500000>;
-		
+
 		/* lenovo Atika */
 		atika_ac_charger_current = <1500000>;
 		atika_ac_charger_input_current = <1000000>;
@@ -3049,7 +3047,7 @@ mipi_rx_ana_csi0b: mipi_rx_ana_csi0b@11c11000 {
 		compatible = "mediatek,pd_adapter";
 		adapter_name = "pd_adapter";
 	};
-	
+
 	pogo_charger: pogo_charger {
 		compatible = "mediatek,pogo-charger";
 		pogo,en_gpio = <&pio 177 0>;
@@ -3059,7 +3057,7 @@ mipi_rx_ana_csi0b: mipi_rx_ana_csi0b@11c11000 {
 		pogo,intr_pogo_0 = <&pio 5 0>;
 		pogo,intr_pogo_1 = <&pio 9 0>;
 	};
-	
+
 	rt9465_slave_chr: rt9465_slave_chr {
 		compatible = "richtek,rt9465";
 		status = "disabled";
@@ -3119,7 +3117,7 @@ mipi_rx_ana_csi0b: mipi_rx_ana_csi0b@11c11000 {
 	};
 
 	led_pinctrl: led_pinctrl{
-		compatible = "mediatek,led_pinctrl";		
+		compatible = "mediatek,led_pinctrl";
 	};
 
 };
@@ -3129,4 +3127,3 @@ mipi_rx_ana_csi0b: mipi_rx_ana_csi0b@11c11000 {
 #include "mt6370.dtsi"
 #include "mt6370_pd.dtsi"
 #include "cust_mt6761_camera.dtsi"
-
