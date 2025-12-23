@@ -33,9 +33,7 @@
 	/* chosen */
 	chosen: chosen {
 		bootargs = "console=tty0 console=ttyS0,921600n1 vmalloc=400M \
-slub_debug=OFZPU page_owner=on \
-swiotlb=noforce androidboot.hardware=mt6761 \
-maxcpus=8 loop.max_part=7 \
+androidboot.hardware=mt6761 loop.max_part=7 \
 firmware_class.path=/vendor/firmware";
 		kaslr-seed = <0 0>;
 	};
@@ -3130,4 +3128,3 @@ mipi_rx_ana_csi0b: mipi_rx_ana_csi0b@11c11000 {
 #include "rt9471.dtsi"
 #endif
 #include "cust_mt6761_camera.dtsi"
-
