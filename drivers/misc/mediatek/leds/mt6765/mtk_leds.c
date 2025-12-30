@@ -41,7 +41,6 @@
 #include "ddp_pwm.h"
 #include "mtkfb.h"
 
-#define MET_USER_EVENT_SUPPORT
 #ifdef MET_USER_EVENT_SUPPORT
 #include <mt-plat/met_drv.h>
 #endif

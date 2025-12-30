@@ -127,6 +127,7 @@ static void sugov_set_iowait_boost(struct sugov_cpu *sg_cpu, u64 time,
 	}
 }
 
+#ifdef MET_USER_EVENT_SUPPORT
 static char met_iowait_info[10][32] = {
 	"sched_ioboost_cpu0",
 	"sched_ioboost_cpu1",
@@ -147,6 +148,7 @@ static char met_dvfs_info[5][16] = {
 	"NULL",
 	"NULL"
 };
+#endif
 
 unsigned long int min_boost_freq[3] = {0}; /* boost3xxx */
 unsigned long int cap_min_freq[3] = {0};   /* boost4xxx */
