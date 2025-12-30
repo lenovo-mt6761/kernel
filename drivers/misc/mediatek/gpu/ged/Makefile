@@ -75,7 +75,7 @@ endif
 endif
 endif
 
-ccflags-y += -DMET_USER_EVENT_SUPPORT
+ccflags-$(CONFIG_MTK_MET) += -DMET_USER_EVENT_SUPPORT
 
 ccflags-y += \
 	     -I$(srctree)/include/ \
@@ -160,4 +160,3 @@ ged-y += \
 	src/ged_kpi.o \
 	src/ged_fdvfs.o \
 	src/ged_gpu_tuner.o
-

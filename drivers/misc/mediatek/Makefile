@@ -81,12 +81,8 @@ obj-y += pidmap/
 obj-$(CONFIG_MTK_KEY_HINT) += keyhint/
 obj-$(CONFIG_MTK_IMGSENSOR) += imgsensor/src/
 obj-$(CONFIG_MTK_CAM_CAL) += cam_cal/src/
-ifneq ($(wildcard $(srctree)/drivers/misc/mediatek/met_drv/),)
-obj-y += met_drv/
-endif
-ifneq ($(wildcard $(srctree)/drivers/misc/mediatek/met/),)
-obj-y += met/
-endif
+obj-$(CONFIG_MTK_MET) += met/
+obj-$(CONFIG_MTK_MET) += met_drv/
 obj-$(CONFIG_MTK_CCCI_DEVICES)	+=  ccci_util/
 obj-$(CONFIG_MTK_NET_CCMNI) +=  ccmni/
 obj-$(CONFIG_MTK_ECCCI_DRIVER) +=  eccci/

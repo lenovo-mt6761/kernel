@@ -28,7 +28,7 @@ ccflags-y += -I$(srctree)/drivers/misc/mediatek/cmdq/v2/$(MTK_PLATFORM) \
 # ccflags-y += -DCMDQ_AEE_READY
 
 # Enable MET
-ccflags-y += -DMET_USER_EVENT_SUPPORT
+ccflags-$(CONFIG_MTK_MET) += -DMET_USER_EVENT_SUPPORT
 
 ifeq ($(CONFIG_MTK_ENG_BUILD),y)
 ccflags-y += -D_CMDQ_TEST_PROC_
@@ -127,5 +127,3 @@ obj-y += mtee/
 endif
 
 obj-y += $(subst ",,$(CONFIG_MTK_PLATFORM))/
-
-

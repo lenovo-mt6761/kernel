@@ -11,6 +11,8 @@
 # GNU General Public License for more details.
 #
 
+ccflags-$(CONFIG_MTK_MET) += -DMET_USER_EVENT_SUPPORT
+
 obj-$(CONFIG_MTK_LEDS) := mtk_leds.o
 
 ccflags-y += -I$(srctree)/drivers/misc/mediatek/video/include

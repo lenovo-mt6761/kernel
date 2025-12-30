@@ -19,7 +19,7 @@ ccflags-y += -I$(srctree)/drivers/misc/mediatek/cmdq/v2 \
              -I$(srctree)/drivers/misc/mediatek/include/mt-plat/trustzone/ \
 
 # Enable MET
-ccflags-y += -DMET_USER_EVENT_SUPPORT
+ccflags-$(CONFIG_MTK_MET) += -DMET_USER_EVENT_SUPPORT
 
 # Common Clock Framework
 ifneq ($(CONFIG_MTK_CLKMGR),y)

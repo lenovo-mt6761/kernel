@@ -347,6 +347,7 @@ static DEFINE_PER_CPU(struct cpu_loading, cpuloading);
 
 /* to calculate cpu loading */
 
+#ifdef MET_USER_EVENT_SUPPORT
 static char met_cpu_load[16][32] = {
 	"sched_load_tick0",
 	"sched_load_tick1",
@@ -360,6 +361,7 @@ static char met_cpu_load[16][32] = {
 	"sched_load_tick9",
 	"NULL"
 };
+#endif
 
 void cal_cpu_load(int cpu)
 {
