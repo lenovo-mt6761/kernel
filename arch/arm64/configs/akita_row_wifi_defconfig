@@ -445,3 +445,7 @@ CONFIG_MTK_GMO_RAM_OPTIMIZE=y
 
 # New option: disable MET driver
 CONFIG_MTK_MET=n
+
+# Enable optimized build
+CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE=y
+
