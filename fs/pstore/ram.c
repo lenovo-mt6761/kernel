@@ -63,8 +63,8 @@ static ulong ramoops_pmsg_size = MIN_MEM_SIZE;
 module_param_named(pmsg_size, ramoops_pmsg_size, ulong, 0400);
 MODULE_PARM_DESC(pmsg_size, "size of user space message log");
 
-static ulong mem_address;
-module_param(mem_address, ulong, 0400);
+static unsigned long long mem_address;
+module_param(mem_address, ullong, 0400);
 MODULE_PARM_DESC(mem_address,
 		"start of reserved RAM used to store oops/panic logs");
 
@@ -73,6 +73,7 @@ module_param(mem_size, ulong, 0400);
 MODULE_PARM_DESC(mem_size,
 		"size of reserved RAM used to store oops/panic logs");
 
+#if defined(CONFIG_MTK_RAM_CONSOLE)
 void pstore_set_addr_size(unsigned int addr, unsigned int size,
 		unsigned int console_size, unsigned int pmsg_size)
 {
@@ -81,6 +82,100 @@ void pstore_set_addr_size(unsigned int addr, unsigned int size,
 	ramoops_console_size = console_size;
 	ramoops_pmsg_size = pmsg_size;
 }
+#elif defined(CONFIG_OF)
+
+#include <linux/of_fdt.h>
+
+/* The cpde is taken from drivers/misc/mediatek/ram_console/mtk_ram_console.c */
+
+struct mem_desc_t {
+	unsigned int start;
+	unsigned int size;
+	unsigned int def_type;
+	unsigned int offset;
+};
+
+static int __init dt_get_ram_console(unsigned long node, const char *uname,
+		int depth, void *data)
+{
+	struct mem_desc_t *sram;
+
+	if (depth != 1 || (strcmp(uname, "chosen") != 0
+			&& strcmp(uname, "chosen@0") != 0))
+		return 0;
+
+	sram = (struct mem_desc_t *) of_get_flat_dt_prop(node,
+			"ram_console", NULL);
+	if (sram) {
+		pr_notice("[DT] found sram 0x%x@0x%x, 0x%x(0x%x)\n",
+				sram->size, sram->start,
+				sram->def_type, sram->offset);
+		*(struct mem_desc_t *) data = *sram;
+	}
+
+	return 1;
+}
+
+#define MEM_MAGIC1 0x61646472 /* "addr" */
+#define MEM_MAGIC2 0x73697a65 /* "size" */
+struct ram_console_memory_info {
+	u32 magic1;
+	u32 sram_plat_dbg_info_addr;
+	u32 sram_plat_dbg_info_size;
+	u32 sram_log_store_addr;
+	u32 sram_log_store_size;
+	u32 mrdump_addr;
+	u32 mrdump_size;
+	u32 dram_addr;
+	u32 dram_size;
+	u32 pstore_addr;
+	u32 pstore_size;
+	u32 pstore_console_size;
+	u32 pstore_pmsg_size;
+	u32 mrdump_mini_header_addr;
+	u32 mrdump_mini_header_size;
+	u32 magic2;
+};
+
+static int __init pstore_memory_core_init(void)
+{
+	struct mem_desc_t sram = { 0 };
+	struct ram_console_memory_info *memory_info = NULL;
+
+	if (of_scan_flat_dt(dt_get_ram_console, &sram)) {
+		if (sram.offset > sram.size) {
+			memory_info = ioremap_wc((sram.start + sram.offset),
+					sizeof(struct ram_console_memory_info));
+			if (memory_info == NULL) {
+				pr_err("[DT] failed to map sram offset 0x%x\n",
+						sram.offset);
+				return -ENODEV;
+			}
+
+			if (memory_info->magic1 == MEM_MAGIC1 && memory_info->magic2 == MEM_MAGIC2) {
+				mem_address = memory_info->pstore_addr;
+				mem_size = memory_info->pstore_size;
+				ramoops_console_size = memory_info->pstore_console_size;
+				ramoops_pmsg_size = memory_info->pstore_pmsg_size;
+				pr_notice("[DT] pstore memory 0x%x@0x%x-0x%x@0x%x\n",
+						mem_size, mem_address,
+						ramoops_console_size, ramoops_pmsg_size);
+			} else {
+				pr_info("[DT] magic numbers do not match");
+			}
+			iounmap(memory_info);
+		} else {
+			pr_err("[DT] illegal sram offset 0x%x\n",
+				sram.offset);
+			return -ENODEV;
+		}
+		return 0;
+	}
+	return -ENODEV;
+}
+
+core_initcall(pstore_memory_core_init);
+#endif
 
 static unsigned int mem_type;
 module_param(mem_type, uint, 0600);
@@ -104,7 +199,6 @@ struct ramoops_context {
 	struct persistent_ram_zone *cprz;
 	struct persistent_ram_zone *fprz;
 	struct persistent_ram_zone *mprz;
-	struct persistent_ram_zone *bprz; /* simple lockless buffer console */
 	phys_addr_t phys_addr;
 	unsigned long size;
 	unsigned int memtype;
@@ -121,7 +215,6 @@ struct ramoops_context {
 	unsigned int console_read_cnt;
 	unsigned int ftrace_read_cnt;
 	unsigned int pmsg_read_cnt;
-	unsigned int bconsole_read_cnt;
 	struct pstore_info pstore;
 };
 
@@ -136,7 +229,6 @@ static int ramoops_pstore_open(struct pstore_info *psi)
 	cxt->console_read_cnt = 0;
 	cxt->ftrace_read_cnt = 0;
 	cxt->pmsg_read_cnt = 0;
-	cxt->bconsole_read_cnt = 0;
 	return 0;
 }
 
@@ -237,11 +329,6 @@ static ssize_t ramoops_pstore_read(u64 *id, enum pstore_type_id *type,
 	if (!prz_ok(prz))
 		prz = ramoops_get_next_prz(&cxt->cprz, &cxt->console_read_cnt,
 					   1, id, type, PSTORE_TYPE_CONSOLE, 0);
-	if (!prz_ok(prz)) {
-		prz = ramoops_get_next_prz(&cxt->bprz, &cxt->bconsole_read_cnt,
-					   1, id, type, PSTORE_TYPE_CONSOLE, 0);
-		*id = 2;
-	}
 	if (!prz_ok(prz))
 		prz = ramoops_get_next_prz(&cxt->fprz, &cxt->ftrace_read_cnt,
 					   1, id, type, PSTORE_TYPE_FTRACE, 0);
@@ -301,15 +388,9 @@ static int notrace ramoops_pstore_write_buf(enum pstore_type_id type,
 	size_t hlen;
 
 	if (type == PSTORE_TYPE_CONSOLE) {
-		if (reason == 0) {
-			if (!cxt->cprz)
-				return -ENOMEM;
-			persistent_ram_write(cxt->cprz, buf, size);
-		} else {
-			if (!cxt->bprz)
-				return -ENOMEM;
-			persistent_ram_write(cxt->bprz, buf, size);
-		}
+		if (!cxt->cprz)
+			return -ENOMEM;
+		persistent_ram_write(cxt->cprz, buf, size);
 		return 0;
 	} else if (type == PSTORE_TYPE_FTRACE) {
 		if (!cxt->fprz)
@@ -643,7 +724,7 @@ static int ramoops_probe(struct platform_device *pdev)
 			cxt->console_size, cxt->pmsg_size);
 	paddr = cxt->phys_addr;
 
-	dump_mem_sz = cxt->size - cxt->console_size * 2 - cxt->ftrace_size
+	dump_mem_sz = cxt->size - cxt->console_size - cxt->ftrace_size
 			- cxt->pmsg_size;
 	err = ramoops_init_przs(dev, cxt, &paddr, dump_mem_sz);
 	if (err)
@@ -653,11 +734,6 @@ static int ramoops_probe(struct platform_device *pdev)
 			       cxt->console_size, 0);
 	if (err)
 		goto fail_init_cprz;
-
-	err = ramoops_init_prz(dev, cxt, &cxt->bprz, &paddr,
-			       cxt->console_size, 0);
-	if (err)
-		goto fail_init_bprz;
 
 	err = ramoops_init_prz(dev, cxt, &cxt->fprz, &paddr, cxt->ftrace_size,
 			       LINUX_VERSION_CODE);
@@ -726,8 +802,6 @@ fail_clear:
 fail_init_mprz:
 	persistent_ram_free(cxt->fprz);
 fail_init_fprz:
-	persistent_ram_free(cxt->bprz);
-fail_init_bprz:
 	persistent_ram_free(cxt->cprz);
 fail_init_cprz:
 	ramoops_free_przs(cxt);
