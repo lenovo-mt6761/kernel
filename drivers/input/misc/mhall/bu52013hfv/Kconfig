@@ -1,9 +1,9 @@
-config INPUT_MHALL
-	bool "INPUT_MHALL for MediaTek package"
+config INPUT_MHALL_BU52013HFV
+	bool "BU52013HFV hall sensor support"
+	depends on INPUT_MTK_MHALL
 	default n
 	help
-	  It support different mall sensor.
-          If this option is set,
-	  it will support
-          INPUT_MHALL HALL_SENSOR.
+	  Support for BU52013HFV hall sensor.
+	  If this option is set, it will enable
+	  BU52013HFV HALL_SENSOR driver.
 

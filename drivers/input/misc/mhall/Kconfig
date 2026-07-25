@@ -1,6 +1,8 @@
-
-config CONFIG_INPUT_MHALL
-	bool "CONFIG_INPUT_MHALL"
-	 
+config INPUT_MTK_MHALL
+	tristate "MediaTek MHALL sensor support"
+	default n
+	help
+	  Enable support for MediaTek MHALL hall sensor series.
+	  To compile this driver as a module, choose M here.
 
 source "drivers/input/misc/mhall/bu52013hfv/Kconfig"
