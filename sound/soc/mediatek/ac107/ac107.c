@@ -1695,7 +1695,7 @@ static int ac107_i2c_probe(struct i2c_client *i2c, const struct i2c_device_id *i
 	struct ac107_priv *ac107;
 #if AC107_MATCH_DTS_EN
 	struct device_node *np = i2c->dev.of_node;
-	char *regulator_name = NULL;
+	const char *regulator_name = NULL;
 #endif
 
 #ifdef AC107_EXT_VDD
