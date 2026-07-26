@@ -185,6 +185,12 @@ int mtk_spower_make_table(struct sptab_s *spt, int voltage, int degree,
 	/* voltage = 1150; */
 	/* degree = 30; */
 
+	if (spower_raw->table_size <= 0 ||
+	    spower_raw->table_size > MAX_TABLE_SIZE) {
+		pr_err("%s: invalid table_size %d\n", __func__, spower_raw->table_size);
+		return -EINVAL;
+	}
+
 	SPOWER_DEBUG("spower_raw->table_size : %d\n", spower_raw->table_size);
 	/* find out target domain's 3 raw table */
 	for (i = 0; i < spower_raw->table_size; i++)
