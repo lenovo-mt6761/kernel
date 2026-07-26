@@ -698,45 +698,6 @@ Error:
 	DDPERR("parse command error!\n%s\n\n%s", opt, STR_HELP);
 }
 
-static ssize_t debug_lcd_reg_dump(struct file *file, char __user *buf,
-	size_t size, loff_t *ppos)
-	
-{
-	int i;
-	ssize_t n = 0, count;
-	char *str1 = NULL;
-
-	str1 = kmalloc(128, GFP_KERNEL);
-	    if (!str1) {
-		    pr_err("%s: sh could not allocate a buffer \n");
-		        return -1;
-	    }
-
-	   memset(str1,0,128);
-
-	  n += snprintf(str1 + n, 128-n, "REG 0x%02x: ", lcd_reg_cmd); 
-	
-	for (i = 0; i < lcd_reg_size; i++)
-	{
-		pr_info("sh lcd reg para[%d] = 0x%x\n", i, para_lcd_reg[i]);
-		n += snprintf(str1 + n, 128-n, "%02x ", para_lcd_reg[i]);
-	}
-
-		n += snprintf(str1 + n, 128- n, "\n");
-	
-	count =  simple_read_from_buffer(buf, size, ppos, str1,
-			strlen(str1));
-
-	kfree(str1);
-	return count;
-}
-
-
-static const struct file_operations debug_fops_lcd_reg_dump = {
-	.read = debug_lcd_reg_dump,
-};
-
-
 static void process_dbg_cmd(char *cmd)
 {
 	char *tok;
@@ -867,7 +828,7 @@ void ddp_debug_init(void)
 		S_IFREG | 0444, NULL, (void *)0, &debug_fops);
 
 	debugfs = debugfs_create_file("lcdreg",
-			S_IFREG | 0444, NULL, (void *)0, &debug_fops_lcd_reg_dump);
+			S_IFREG | 0444, NULL, (void *)0, &debug_fops);
 
 
 	debugDir = debugfs_create_dir("disp", NULL);
