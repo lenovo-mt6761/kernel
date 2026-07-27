@@ -175,7 +175,7 @@ static ssize_t ppm_forcelimit_cpu_core_proc_write(struct file *file,
 	const char __user *buffer, size_t count, loff_t *pos)
 {
 	int i = 0, data;
-	struct ppm_limit_data core_limit[NR_PPM_CLUSTERS];
+	struct ppm_limit_data core_limit[NR_PPM_CLUSTERS] = {0};
 	unsigned int arg_num = NR_PPM_CLUSTERS * 2; /* for min and max */
 	char *tok, *tmp;
 	char *buf = ppm_copy_from_user_for_proc(buffer, count);
