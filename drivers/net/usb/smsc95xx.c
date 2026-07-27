@@ -800,7 +800,9 @@ static int get_mdix_status(struct net_device *net)
 		else if (buf & SPECIAL_CTRL_STS_AMDIX_STATE_)
 			return ETH_TP_MDI_X;
 	} else {
-		buf = smsc95xx_read_reg(dev, STRAP_STATUS, &val);
+		int ret = smsc95xx_read_reg(dev, STRAP_STATUS, &val);
+		if (ret < 0)
+			return ETH_TP_MDI;
 		if (val & STRAP_STATUS_AMDIX_EN_)
 			return ETH_TP_MDI_AUTO;
 	}
