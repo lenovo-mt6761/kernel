@@ -48,8 +48,8 @@ endif
         export MTK_ANDROID_WMT=y
         export MTK_ANDROID_EMI=y
         export ADAPTOR_OPTS=$(MTK_COMBO_CHIP)
-	export WIFI_IP_SET=1
-	export WIFI_ECO_VER=1
+        export WIFI_IP_SET=1
+        export WIFI_ECO_VER=1
 
         # Do build-in for xxx.c checking
         subdir-ccflags-y += -D MTK_WCN_REMOVE_KERNEL_MODULE
@@ -65,7 +65,7 @@ obj-$(CONFIG_MTK_COMBO_BT) += bt/mt66xx/legacy/
 
 # FMRadio
 ifeq ($(CONFIG_MTK_FMRADIO),y)
-    export CFG_FM_CHIP_ID=6768
+    export CFG_FM_CHIP_ID=6761
     export CFG_FM_CHIP=mt6631
     obj-y += fmradio/
 endif
