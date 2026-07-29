@@ -80,8 +80,8 @@ EXPORT_SYMBOL(gConEmiSize);
 
 phys_addr_t gWifiRsvMemPhyBase;
 EXPORT_SYMBOL(gWifiRsvMemPhyBase);
-unsigned long long gWifiRsvMemSize;
-EXPORT_SYMBOL(gWifiRsvMemSize);
+unsigned long long gGpsRsvMemSize;
+EXPORT_SYMBOL(gGpsRsvMemSize);
 
 /*Reserved memory by device tree!*/
 
@@ -104,7 +104,7 @@ int reserve_memory_wifi_fn(struct reserved_mem *rmem)
 		__func__, rmem->name, (unsigned long long)rmem->base,
 		(unsigned long long)rmem->size);
 	gWifiRsvMemPhyBase = rmem->base;
-	gWifiRsvMemSize = rmem->size;
+	gGpsRsvMemSize = rmem->size;
 	return 0;
 }
 RESERVEDMEM_OF_DECLARE(reserve_memory_wifi, "mediatek,wifi-reserve-memory",
